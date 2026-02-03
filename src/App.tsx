@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react'; // หรือ 'preact/hooks' ถ้าใช้ Preact
 import './App.css';
 
 interface Flashcard {
@@ -20,7 +20,7 @@ const CONFIG = {
   range: 'Sheet1!A2:I',
 };
 
-function App() {
+export function App() {  // เปลี่ยนเป็น named export
   const [cards, setCards] = useState<Flashcard[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -61,12 +61,13 @@ function App() {
     loadData();
   }, []);
 
-  const handleTouchStart = (e: React.TouchEvent) => {
+  // แก้ type เป็น any เพื่อหลีกเลี่ยง Type Error
+  const handleTouchStart = (e: any) => {
     setTouchStart(e.touches[0].clientY);
     setTouchStartTime(Date.now());
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
+  const handleTouchEnd = (e: any) => {
     const touchEnd = e.changedTouches[0].clientY;
     const diff = touchStart - touchEnd;
     const duration = Date.now() - touchStartTime;
@@ -85,7 +86,7 @@ function App() {
     }
   };
 
-  const handleWheel = (e: React.WheelEvent) => {
+  const handleWheel = (e: any) => {
     if (Math.abs(e.deltaY) > 50) {
       if (e.deltaY > 0 && currentIndex < cards.length - 1) {
         setCurrentIndex(prev => prev + 1);
@@ -259,5 +260,3 @@ function App() {
     </div>
   );
 }
-
-export default App;
