@@ -2,7 +2,7 @@ import { useEffect, useCallback, useRef } from 'react';
 import { useFlashcardStore } from './store';
 import { db } from './db';
 import { fetchFlashcards } from './api';
-import type { Flashcard, PreloadConfig } from './types';  // ใช้ import type
+import type { Flashcard, PreloadConfig } from './types';
 
 const PRELOAD_CONFIG: PreloadConfig = {
   current: 0,
