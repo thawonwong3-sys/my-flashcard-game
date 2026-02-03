@@ -1,9 +1,8 @@
-// useFlashcards.ts
 import { useEffect, useCallback, useRef } from 'react';
 import { useFlashcardStore } from './store';
 import { db } from './db';
 import { fetchFlashcards } from './api';
-import type { Flashcard, PreloadConfig } from './types';
+import type { Flashcard, PreloadConfig } from './types';  // ใช้ import type
 
 const PRELOAD_CONFIG: PreloadConfig = {
   current: 0,
@@ -30,10 +29,10 @@ export function useFlashcards() {
     const loadData = async () => {
       try {
         setLoading(true);
-
+        
         // Try IndexedDB first
         const cachedCards = await db.cards.toArray();
-
+        
         if (cachedCards.length > 0) {
           setCards(cachedCards);
           // Background sync
@@ -45,7 +44,7 @@ export function useFlashcards() {
           await db.cards.bulkAdd(data);
           setCards(data);
         }
-
+        
         markFetchComplete();
       } catch (error) {
         setError(error instanceof Error ? error.message : 'Unknown error');
@@ -60,24 +59,24 @@ export function useFlashcards() {
     if (cards.length === 0) return;
 
     const indicesToLoad: number[] = [];
-
+    
     // Current
     indicesToLoad.push(currentIndex);
-
+    
     // Next 3
     for (let i = 1; i <= PRELOAD_CONFIG.preloadNext; i++) {
       if (currentIndex + i < cards.length) {
         indicesToLoad.push(currentIndex + i);
       }
     }
-
+    
     // Previous 1
     if (currentIndex > 0 && PRELOAD_CONFIG.keepPrevious) {
       indicesToLoad.push(currentIndex - 1);
     }
 
     // Preload audio and images
-    indicesToLoad.forEach((index) => {
+    indicesToLoad.forEach(index => {
       if (!preloadedIndices.current.has(index)) {
         preloadCard(cards[index]);
         preloadedIndices.current.add(index);
@@ -87,7 +86,7 @@ export function useFlashcards() {
     // Cleanup old preloads
     if (PRELOAD_CONFIG.unloadRest) {
       const validIndices = new Set(indicesToLoad);
-      preloadedIndices.current.forEach((index) => {
+      preloadedIndices.current.forEach(index => {
         if (!validIndices.has(index)) {
           unloadCard(cards[index]);
           preloadedIndices.current.delete(index);
@@ -120,7 +119,7 @@ export function useFlashcards() {
 
   const unloadCard = (card: Flashcard) => {
     if (!card) return;
-
+    
     const audio = audioElements.current.get(card.id);
     if (audio) {
       audio.pause();
@@ -140,12 +139,9 @@ export function useFlashcards() {
     }
   };
 
-  const getAudioElement = useCallback(
-    (cardId: string): HTMLAudioElement | null => {
-      return audioElements.current.get(cardId) || null;
-    },
-    []
-  );
+  const getAudioElement = useCallback((cardId: string): HTMLAudioElement | null => {
+    return audioElements.current.get(cardId) || null;
+  }, []);
 
   return {
     cards,
